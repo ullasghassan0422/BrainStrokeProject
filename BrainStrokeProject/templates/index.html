@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stroke Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div id="bmi-calculator">
+        <h3>BMI Calculator</h3>
+        <label>Weight (kg):</label>
+        <input type="number" id="weight" placeholder="e.g., 70"><br>
+        <label>Height (cm):</label>
+        <input type="number" id="height" placeholder="e.g., 170"><br>
+        <button onclick="calculateBMI()">Calculate</button>
+        <p id="bmi-result"></p>
+    </div>
+
+    <div class="container">
+        <h1>🩺 Stroke Prediction Form</h1>
+        <p class="subtitle">Enter the required details to predict your stroke risk.</p>
+        
+        <form action="/predict" method="post">
+            <label>Age:</label>
+            <input type="number" name="age" step="0.1" required>
+            <label>Hypertension (0 or 1):</label>
+            <input type="number" name="hypertension" min="0" max="1" required>
+            <label>Heart Disease (0 or 1):</label>
+            <input type="number" name="heart_disease" min="0" max="1" required>
+            <label>BMI:</label>
+            <input type="number" name="bmi" step="0.1" required>
+            <label>Average Glucose Level:</label>
+            <input type="number" name="avg_glucose_level" step="0.1" required>
+            <label>Gender:</label>
+            <select name="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+            <label>Ever Married:</label>
+            <select name="ever_married">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+            <label>Work Type:</label>
+            <select name="work_type">
+                <option value="Private">Private</option>
+                <option value="Self-employed">Self-employed</option>
+                <option value="Govt_job">Govt_job</option>
+                <option value="children">children</option>
+                <option value="Never_worked">Never_worked</option>
+            </select>
+            <label>Residence Type:</label>
+            <select name="residence_type">
+                <option value="Urban">Urban</option>
+                <option value="Rural">Rural</option>
+            </select>
+            <label>Smoking Status:</label>
+            <select name="smoking_status">
+                <option value="formerly smoked">formerly smoked</option>
+                <option value="never smoked">never smoked</option>
+                <option value="smokes">smokes</option>
+                <option value="unknown">unknown</option>
+            </select>
+            <input type="submit" value="Predict Stroke Risk">
+        </form>
+
+        {% if result %}
+        <div class="result-box">{{ result }}</div>
+        {% endif %}
+
+        {% if recommendations %}
+        <div class="recommendations-box">
+            <h3>Personalized Health Recommendations</h3>
+            <ul>
+                {% for rec in recommendations %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+            <p class="disclaimer">This advice is generated based on general health guidelines and is not a substitute for professional medical consultation.</p>
+        </div>
+        {% endif %}
+        <a href="{{ url_for('detection') }}">🧠 Go to Stroke Detection</a>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            let weight = parseFloat(document.getElementById("weight").value);
+            let height = parseFloat(document.getElementById("height").value);
+            if (!weight || !height) {
+                alert("Please enter valid weight and height");
+                return;
+            }
+            height = height / 100; // convert cm to meters
+            let bmi = weight / (height * height);
+            bmi = bmi.toFixed(2);
+            let category = "";
+            if (bmi < 18.5) category = "Underweight";
+            else if (bmi < 25) category = "Normal weight";
+            else if (bmi < 30) category = "Overweight";
+            else category = "Obese";
+            document.getElementById("bmi-result").innerHTML = `BMI: ${bmi} (${category})`;
+        }
+    </script>
+</body>
+</html>
